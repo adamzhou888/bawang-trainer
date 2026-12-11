@@ -180,6 +180,13 @@ $('#globalMaxOfficers').addEventListener('click', () => { if (confirm('全部武
 $('#endTurn').addEventListener('click', async () => { try { const r = await api('/api/end-turn', {}); log(r.ok ? `已点击 ${r.text}` : r.error, r.ok ? 'ok' : 'error'); } catch (err) { log(err.message, 'error'); } });
 $('#meritApply').addEventListener('click', () => doPost('/api/global', { fields: { merit: Number($('#meritInput').value) } }, '军功已修改'));
 $('#meritMax').addEventListener('click', () => doPost('/api/global', { fields: { merit: 99999 } }, '军功已拉满'));
+$('#meritInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('#meritApply').click(); });
+$('#meritInput').addEventListener('change', () => $('#meritApply').click());
+$('#sumMeritCard').addEventListener('click', () => {
+  $$('.tabs button').find((b) => b.dataset.tab === 'global')?.click();
+  $('#meritInput').focus();
+  $('#meritInput').select();
+});
 
 for (const el of $$('[data-speed]')) el.addEventListener('click', () => doPost('/api/speed', { scale: Number(el.dataset.speed) }, `游戏速度设为 ${el.dataset.speed}×`));
 for (const [id, name] of [['lockBooks', 'books'], ['lockBattle', 'battle'], ['lockAiFast', 'aiFast']]) {

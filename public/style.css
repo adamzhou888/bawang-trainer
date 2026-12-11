@@ -43,6 +43,8 @@ input:focus, select:focus { outline: 1px solid var(--gold); }
 .summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 1200px; margin: 0 auto 12px; }
 .card { background: #1b130d; border: 1px solid #4f3c23; border-radius: 5px; padding: 9px 11px; display: flex; justify-content: space-between; gap: 8px; }
 .card b { color: var(--dim); font-weight: normal; }
+.card.clickable { cursor: pointer; }
+.card.clickable:hover { border-color: var(--gold); }
 .tabs { display: flex; max-width: 1200px; margin: 0 auto; gap: 5px; }
 .tabs button { border-bottom-left-radius: 0; border-bottom-right-radius: 0; background: #17100b; }
 .tabs button.active { color: var(--gold2); border-color: var(--gold); background: #2b1d12; }
