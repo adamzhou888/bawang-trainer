@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>霸王大陆 HD-2D 实时修改器</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>霸王大陆 HD-2D <span>实时修改器</span></h1>
+      <p class="sub">只改运行中的游戏数据，不写存档，不改游戏文件</p>
+    </div>
+    <div id="status" class="status off">未连接</div>
+  </header>
+
+  <section class="panel connect">
+    <div class="connect-row">
+      <button class="primary" data-launch="new">启动新版 0.7.8</button>
+      <button data-launch="old">启动旧版 0.3.7</button>
+      <span class="sep"></span>
+      <label>已有调试端口 <input id="port" type="number" value="9333" min="1" max="65535"></label>
+      <button id="attach">连接</button>
+      <button id="disconnect">断开</button>
+      <button id="refresh">刷新数据</button>
+    </div>
+    <p id="message" class="message"></p>
+  </section>
+
+  <section class="summary">
+    <div class="card"><b>版本</b><span id="sumVersion">—</span></div>
+    <div class="card"><b>画面</b><span id="sumMode">—</span></div>
+    <div class="card"><b>君主</b><span id="sumPlayer">—</span></div>
+    <div class="card"><b>命令书</b><span id="sumBooks">—</span></div>
+    <div class="card"><b>速度</b><span id="sumSpeed">—</span></div>
+  </section>
+
+  <nav class="tabs">
+    <button class="active" data-tab="cities">城池</button>
+    <button data-tab="officers">武将</button>
+    <button data-tab="global">全局</button>
+  </nav>
+
+  <main>
+    <section id="tab-cities" class="tab active panel">
+      <div class="row">
+        <label class="grow">城池 <select id="citySelect"></select></label>
+        <label>当前兵力 <output id="cityTroops">—</output></label>
+      </div>
+      <div class="grid">
+        <label>金 <input data-city="gold" type="number"></label>
+        <label>米 <input data-city="rice" type="number"></label>
+        <label>预备兵 <input data-city="reserve" type="number"></label>
+        <label>每将兵力 <input data-city="soldiersPerOfficer" type="number" min="0" max="1000"></label>
+        <label>人口 <input data-city="pop" type="number"></label>
+        <label>土地 <input data-city="land" type="number"></label>
+        <label>工业 <input data-city="industry" type="number"></label>
+        <label>防灾 <input data-city="disaster" type="number"></label>
+        <label>统治 <input data-city="gov" type="number"></label>
+        <label>宝物 <input data-city="treasure" type="number"></label>
+        <label>城防 <input data-city="wall" type="number"></label>
+      </div>
+      <div class="actions">
+        <button class="primary" id="cityApply">应用当前城池</button>
+        <button id="cityMax">当前城池拉满</button>
+        <button id="citiesMaxPlayer">玩家全城拉满</button>
+        <button id="citiesMaxAll">全部城池拉满</button>
+      </div>
+    </section>
+
+    <section id="tab-officers" class="tab panel">
+      <div class="row">
+        <label class="grow">武将 <select id="officerSelect"></select></label>
+        <label>所属 <output id="officerOwner">—</output></label>
+      </div>
+      <div class="grid">
+        <label>武力 <input data-officer="war" type="number"></label>
+        <label>智力 <input data-officer="int" type="number"></label>
+        <label>体力 <input data-officer="hp" type="number"></label>
+        <label>忠诚 <input data-officer="loyalty" type="number"></label>
+        <label>德行 <input data-officer="virtue" type="number"></label>
+        <label>经验 <input data-officer="exp" type="number"></label>
+        <label>兵力 <input data-officer="soldiers" type="number"></label>
+        <label>等级 <input data-officer="level" type="number"></label>
+        <label>武器 <input data-officer="weapon" type="number"></label>
+        <label>防具 <input data-officer="armor" type="number"></label>
+      </div>
+      <div class="actions">
+        <button class="primary" id="officerApply">应用当前武将</button>
+        <button id="officerMax">当前武将拉满</button>
+        <button id="officersMaxAll">全部武将拉满</button>
+      </div>
+    </section>
+
+    <section id="tab-global" class="tab panel">
+      <div class="global-grid">
+        <div class="global-box">
+          <h3>实时锁定</h3>
+          <label class="switch"><input id="lockBooks" type="checkbox"> 命令书不减 / 重置武将行动</label>
+          <label class="switch"><input id="lockBattle" type="checkbox"> 战场行动力不减</label>
+          <label class="switch"><input id="lockAiFast" type="checkbox"> 电脑回合快进</label>
+        </div>
+        <div class="global-box">
+          <h3>游戏速度</h3>
+          <p class="hint">修改游戏内部时钟和计时器；1× 为正常。</p>
+          <div class="speed">
+            <button data-speed="1">1×</button>
+            <button data-speed="2">2×</button>
+            <button data-speed="3">3×</button>
+            <button data-speed="4">4×</button>
+          </div>
+        </div>
+        <div class="global-box">
+          <h3>快捷操作</h3>
+          <button id="globalMaxCities">全部城池拉满</button>
+          <button id="globalMaxOfficers">全部武将拉满</button>
+          <button id="endTurn">结束本月 / 本日</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <pre id="log" class="log"></pre>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
