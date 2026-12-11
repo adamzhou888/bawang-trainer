@@ -15,6 +15,16 @@
     <div id="status" class="status off">未连接</div>
   </header>
 
+  <details class="panel paths">
+    <summary>游戏路径 <span id="platform" class="platform"></span></summary>
+    <p class="hint">Windows 填 <code>.exe</code>；macOS 可填 <code>.app</code>，也可填 <code>.app/Contents/MacOS/...</code>。路径会保存在本机浏览器里。</p>
+    <div class="paths-grid">
+      <label>旧版 0.3.7 <input id="pathOld" type="text" spellcheck="false"></label>
+      <label>新版 0.7.8 <input id="pathNew" type="text" spellcheck="false"></label>
+    </div>
+    <div class="actions"><button id="checkPaths">检测路径</button></div>
+  </details>
+
   <section class="panel connect">
     <div class="connect-row">
       <button class="primary" data-launch="new">启动新版 0.7.8</button>

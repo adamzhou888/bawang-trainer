@@ -23,6 +23,22 @@ async function api(path, body) {
   return data;
 }
 
+function loadPaths(config) {
+  const fallback = config?.defaults || {};
+  for (const which of ['old', 'new']) {
+    const key = `bw-path-${which}`;
+    const el = $(which === 'old' ? '#pathOld' : '#pathNew');
+    el.value = localStorage.getItem(key) || fallback[which] || '';
+    el.addEventListener('input', () => localStorage.setItem(key, el.value));
+  }
+  $('#platform').textContent = config?.platform === 'darwin' ? 'macOS' : config?.platform === 'win32' ? 'Windows' : (config?.platform || '');
+}
+
+async function loadConfig() {
+  try { loadPaths(await api('/api/config')); }
+  catch (err) { log(err.message, 'error'); }
+}
+
 function option(select, value, text) {
   const o = document.createElement('option');
   o.value = String(value); o.textContent = text;
@@ -102,10 +118,21 @@ function fields(selector) {
 $$('[data-launch]').forEach((b) => b.addEventListener('click', async () => {
   try {
     log(`正在启动 ${b.textContent}……`);
-    state = await api('/api/launch', { which: b.dataset.launch });
+    const path = $(b.dataset.launch === 'old' ? '#pathOld' : '#pathNew').value.trim();
+    state = await api('/api/launch', { which: b.dataset.launch, path });
     render(); log('已连接游戏', 'ok');
   } catch (err) { log(err.message, 'error'); }
 }));
+
+$('#checkPaths').addEventListener('click', async () => {
+  for (const which of ['old', 'new']) {
+    const path = $(which === 'old' ? '#pathOld' : '#pathNew').value.trim();
+    try {
+      const r = await api('/api/check', { which, path });
+      log(`${which === 'old' ? '旧版' : '新版'}路径：${r.ok ? '可用' : '不可用'} ${r.path}`, r.ok ? 'ok' : 'error');
+    } catch (err) { log(err.message, 'error'); }
+  }
+});
 
 $('#attach').addEventListener('click', async () => {
   try { state = await api('/api/attach', { port: Number($('#port').value) }); render(); log('已连接游戏', 'ok'); }
@@ -141,4 +168,5 @@ for (const [id, name] of [['lockBooks', 'books'], ['lockBattle', 'battle'], ['lo
 }
 
 setInterval(() => { if (state?.ok) refresh(false); }, 5000);
+loadConfig();
 refresh(false);

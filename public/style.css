@@ -18,6 +18,11 @@ h1 span { font-size: 15px; color: var(--dim); letter-spacing: 0; }
 .panel { background: linear-gradient(#241a12, #1a130e); border: 1px solid var(--line); border-radius: 6px; padding: 12px; margin: 0 auto 12px; max-width: 1200px; box-shadow: 0 6px 20px #0006; }
 .connect-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+.paths summary { cursor: pointer; color: var(--gold); font-size: 16px; }
+.platform { color: var(--dim); font-size: 13px; margin-left: 8px; }
+.paths-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.paths-grid label { display: flex; flex-direction: column; gap: 4px; color: var(--dim); }
+.paths-grid input { width: 100%; }
 button {
   border: 1px solid #7b5d32; border-radius: 4px; background: linear-gradient(#3b2918, #24170d);
   color: var(--ink); padding: 7px 11px; font: inherit; cursor: pointer;
@@ -58,5 +63,6 @@ input:focus, select:focus { outline: 1px solid var(--gold); }
 @media (max-width: 820px) {
   .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .paths-grid { grid-template-columns: 1fr; }
   .global-grid { grid-template-columns: 1fr; }
 }

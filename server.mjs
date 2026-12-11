@@ -1,16 +1,20 @@
 import { createServer } from 'node:http';
-import { readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer as createNetServer } from 'node:net';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { dirname, extname, join, normalize } from 'node:path';
+import { basename, dirname, extname, join, normalize } from 'node:path';
 import { CdpClient, waitForGamePage } from './lib/cdp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, 'public');
 const bridge = readFileSync(join(here, 'lib', 'bridge.js'), 'utf8');
-const games = {
+const platform = process.platform;
+const games = platform === 'darwin' ? {
+  old: { label: '旧版 0.3.7', exe: join(process.env.HOME || '', 'Applications', 'BaWang HD-2D.app') },
+  new: { label: '新版 0.7.8', exe: '/Applications/BaWang HD-2D.app' },
+} : {
   old: { label: '旧版 0.3.7', exe: 'D:\\games\\BaWang HD-2D-0.3.6-win-x64\\BaWang HD-2D.exe' },
   new: { label: '新版 0.7.8', exe: 'D:\\games\\BaWang HD-2D-0.7.8-win-x64\\BaWang HD-2D.exe' },
 };
@@ -24,6 +28,42 @@ let lockTimer = null;
 let locks = {};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function resolveGamePath(raw, which) {
+  let p = String(raw || games[which]?.exe || '').trim().replace(/^["']|["']$/g, '');
+  if (!p) return '';
+  if (p === '~' || p.startsWith('~/')) p = join(process.env.HOME || '', p.slice(1));
+  if (platform === 'darwin' && p.endsWith('.app')) {
+    const macos = join(p, 'Contents', 'MacOS');
+    const named = join(macos, basename(p, '.app'));
+    if (existsSync(named)) return named;
+    try {
+      const first = readdirSync(macos).find((name) => {
+        const f = join(macos, name);
+        try { return statSync(f).isFile(); } catch { return false; }
+      });
+      if (first) return join(macos, first);
+    } catch {}
+  }
+  try {
+    if (existsSync(p) && statSync(p).isDirectory()) {
+      const inside = join(p, platform === 'darwin' ? 'BaWang HD-2D' : 'BaWang HD-2D.exe');
+      if (existsSync(inside)) return inside;
+    }
+  } catch {}
+  return p;
+}
+
+function pathStatus(raw, which) {
+  const resolved = resolveGamePath(raw, which);
+  return { ok: !!resolved && existsSync(resolved) && !statSync(resolved).isDirectory(), path: resolved };
+}
+
+function openBrowser(url) {
+  if (platform === 'darwin') return spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
+  if (platform === 'win32') return spawn('cmd.exe', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
+  return spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+}
 
 function json(res, code, payload) {
   const body = JSON.stringify(payload);
@@ -91,8 +131,11 @@ async function connect(port) {
 async function launch(which, customPath) {
   const chosen = games[which];
   if (!chosen && !customPath) throw new Error('未知的游戏版本');
-  const exe = customPath || chosen.exe;
+  const exe = resolveGamePath(customPath, which);
   if (!exe) throw new Error('没有配置游戏路径');
+  if (!existsSync(exe) || statSync(exe).isDirectory()) {
+    throw new Error(`找不到游戏程序：${exe}。请在“游戏路径”里填写实际的 exe 或 .app 路径`);
+  }
   const port = await freePort(9333);
   const child = spawn(exe, [`--remote-debugging-port=${port}`], {
     detached: true, stdio: 'ignore', windowsHide: false,
@@ -118,6 +161,17 @@ async function handleApi(req, res, pathname) {
     if (req.method === 'GET' && pathname === '/api/state') {
       if (!session) return json(res, 409, { ok: false, error: '还没有连接游戏' });
       return json(res, 200, await call('snapshot'));
+    }
+    if (req.method === 'GET' && pathname === '/api/config') {
+      return json(res, 200, {
+        ok: true, platform,
+        defaults: Object.fromEntries(Object.entries(games).map(([key, value]) => [key, value.exe])),
+        resolved: Object.fromEntries(Object.entries(games).map(([key]) => [key, pathStatus('', key)])),
+      });
+    }
+    if (req.method === 'POST' && pathname === '/api/check') {
+      const b = await bodyOf(req);
+      return json(res, 200, { ok: true, ...pathStatus(b.path, b.which) });
     }
     if (req.method === 'POST' && pathname === '/api/launch') {
       const b = await bodyOf(req);
@@ -212,7 +266,5 @@ server.listen(PORT, '127.0.0.1', () => {
   const url = `http://127.0.0.1:${PORT}`;
   console.log(`霸王大陆 HD-2D 修改器: ${url}`);
   console.log(`public: ${publicDir}`);
-  if (process.argv.includes('--open')) {
-    spawn('cmd.exe', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
-  }
+  if (process.argv.includes('--open')) openBrowser(url);
 });
