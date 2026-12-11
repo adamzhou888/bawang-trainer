@@ -155,6 +155,7 @@ async function connect(port) {
     client.close();
     throw new Error('没有找到游戏数据接口，请先在游戏里读取或开始一局');
   }
+  await client.evaluate('window.__bwTrainer?.installHotkeys?.()').catch(() => {});
   session = { client, port, connectedAt: Date.now() };
   if (Object.keys(locks).length) startLocks();
   return session;

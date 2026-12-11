@@ -76,6 +76,7 @@ for (const count of [30, 83]) {
   assert.equal(snap.cities.length, count);
   assert.equal(snap.version, count >= 80 ? '0.7.8 / 天下' : '0.3.7 / 原版');
   assert.equal(snap.globals.merit, 43210);
+  assert.equal(typeof t.installHotkeys, 'function');
 }
 
 console.log('bridge tests passed');
