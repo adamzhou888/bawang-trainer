@@ -2,9 +2,10 @@ import { createServer } from 'node:http';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { createServer as createNetServer } from 'node:net';
-import { spawn } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { basename, dirname, extname, join, normalize } from 'node:path';
+import { promisify } from 'node:util';
 import { CdpClient, waitForGamePage } from './lib/cdp.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -28,6 +29,7 @@ let lockTimer = null;
 let locks = {};
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const run = promisify(execFile);
 
 function resolveGamePath(raw, which) {
   let p = String(raw || games[which]?.exe || '').trim().replace(/^["']|["']$/g, '');
@@ -63,6 +65,36 @@ function openBrowser(url) {
   if (platform === 'darwin') return spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
   if (platform === 'win32') return spawn('cmd.exe', ['/c', 'start', '', url], { detached: true, stdio: 'ignore', windowsHide: true }).unref();
   return spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+}
+
+async function runningGamePids() {
+  if (platform === 'win32') {
+    try {
+      const { stdout } = await run('tasklist', ['/FO', 'CSV', '/NH', '/FI', 'IMAGENAME eq BaWang HD-2D.exe']);
+      return stdout.split(/\r?\n/).map((line) => {
+        const m = line.match(/^"BaWang HD-2D\.exe","(\d+)"/i);
+        return m ? Number(m[1]) : null;
+      }).filter(Boolean);
+    } catch { return []; }
+  }
+  try {
+    const { stdout } = await run('ps', ['-A', '-o', 'pid=,command=']);
+    return stdout.split(/\r?\n/).filter((line) => /BaWang HD-2D|Three Kingdoms HD-2D/.test(line))
+      .map((line) => Number(line.trim().split(/\s+/)[0])).filter(Boolean);
+  } catch { return []; }
+}
+
+async function stopGameProcesses(pids) {
+  for (const pid of pids) {
+    try {
+      if (platform === 'win32') await run('taskkill', ['/PID', String(pid), '/F', '/T']);
+      else process.kill(pid, 'SIGTERM');
+    } catch {}
+  }
+  if (platform !== 'win32') {
+    await sleep(800);
+    for (const pid of pids) { try { process.kill(pid, 'SIGKILL'); } catch {} }
+  }
 }
 
 function json(res, code, payload) {
@@ -128,13 +160,23 @@ async function connect(port) {
   return session;
 }
 
-async function launch(which, customPath) {
+async function launch(which, customPath, force = false) {
   const chosen = games[which];
   if (!chosen && !customPath) throw new Error('未知的游戏版本');
   const exe = resolveGamePath(customPath, which);
   if (!exe) throw new Error('没有配置游戏路径');
   if (!existsSync(exe) || statSync(exe).isDirectory()) {
     throw new Error(`找不到游戏程序：${exe}。请在“游戏路径”里填写实际的 exe 或 .app 路径`);
+  }
+  const running = await runningGamePids();
+  if (running.length && !force) {
+    const err = new Error('游戏已经在运行，但没有带调试端口。请先保存进度，再点“重启并连接”。');
+    err.code = 'GAME_RUNNING'; err.pids = running;
+    throw err;
+  }
+  if (running.length && force) {
+    await stopGameProcesses(running);
+    await sleep(1200);
   }
   const port = await freePort(9333);
   const child = spawn(exe, [`--remote-debugging-port=${port}`], {
@@ -176,6 +218,11 @@ async function handleApi(req, res, pathname) {
     if (req.method === 'POST' && pathname === '/api/launch') {
       const b = await bodyOf(req);
       await launch(b.which, b.path);
+      return json(res, 200, await call('snapshot'));
+    }
+    if (req.method === 'POST' && pathname === '/api/restart') {
+      const b = await bodyOf(req);
+      await launch(b.which, b.path, true);
       return json(res, 200, await call('snapshot'));
     }
     if (req.method === 'POST' && pathname === '/api/attach') {
@@ -237,7 +284,7 @@ async function handleApi(req, res, pathname) {
     }
     return json(res, 404, { ok: false, error: '接口不存在' });
   } catch (err) {
-    return json(res, 500, { ok: false, error: String(err?.message || err) });
+    return json(res, 500, { ok: false, error: String(err?.message || err), code: err?.code || null, pids: err?.pids || null });
   }
 }
 

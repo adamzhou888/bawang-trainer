@@ -29,6 +29,7 @@ button {
 }
 button:hover { border-color: var(--gold); color: var(--gold2); }
 button.primary { background: linear-gradient(#8e2d20, #5f1b12); border-color: #bd755f; color: #ffe9d0; }
+button.warn { background: linear-gradient(#5b3c13, #35220a); border-color: #b68a45; color: #ffe4a8; }
 button:disabled { opacity: .45; cursor: default; }
 input, select {
   background: #0d0906; color: var(--ink); border: 1px solid #5b4528; border-radius: 3px;

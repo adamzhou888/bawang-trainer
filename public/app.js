@@ -19,7 +19,11 @@ async function api(path, body) {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.code = data.code; err.pids = data.pids;
+    throw err;
+  }
   return data;
 }
 
@@ -121,6 +125,17 @@ $$('[data-launch]').forEach((b) => b.addEventListener('click', async () => {
     const path = $(b.dataset.launch === 'old' ? '#pathOld' : '#pathNew').value.trim();
     state = await api('/api/launch', { which: b.dataset.launch, path });
     render(); log('已连接游戏', 'ok');
+  } catch (err) { log(err.message, 'error'); }
+}));
+
+$$('[data-restart]').forEach((b) => b.addEventListener('click', async () => {
+  const which = b.dataset.restart;
+  if (!confirm(`重启${which === 'old' ? '旧版' : '新版'}游戏并连接？\n\n会关闭当前正在运行的游戏，未保存的进度会丢失。`)) return;
+  try {
+    const path = $(which === 'old' ? '#pathOld' : '#pathNew').value.trim();
+    log('正在重启游戏并连接……');
+    state = await api('/api/restart', { which, path });
+    render(); log('游戏已重启并连接', 'ok');
   } catch (err) { log(err.message, 'error'); }
 }));
 
