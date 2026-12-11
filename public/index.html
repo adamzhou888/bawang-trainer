@@ -46,6 +46,7 @@
     <div class="card"><b>画面</b><span id="sumMode">—</span></div>
     <div class="card"><b>君主</b><span id="sumPlayer">—</span></div>
     <div class="card"><b>命令书</b><span id="sumBooks">—</span></div>
+    <div class="card"><b>军功</b><span id="sumMerit">—</span></div>
     <div class="card"><b>速度</b><span id="sumSpeed">—</span></div>
   </section>
 
@@ -126,6 +127,11 @@
         </div>
         <div class="global-box">
           <h3>快捷操作</h3>
+          <label class="inline-field">军功 <input id="meritInput" type="number" min="0" max="99999"></label>
+          <div class="speed">
+            <button id="meritApply">设置军功</button>
+            <button id="meritMax">军功拉满</button>
+          </div>
           <button id="globalMaxCities">全部城池拉满</button>
           <button id="globalMaxOfficers">全部武将拉满</button>
           <button id="endTurn">结束本月 / 本日</button>

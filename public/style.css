@@ -40,7 +40,7 @@ input:focus, select:focus { outline: 1px solid var(--gold); }
 .message { min-height: 20px; margin: 8px 0 0; color: var(--dim); }
 .message.error { color: #ff9b87; }
 .message.ok { color: #b8e39a; }
-.summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; max-width: 1200px; margin: 0 auto 12px; }
+.summary { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 1200px; margin: 0 auto 12px; }
 .card { background: #1b130d; border: 1px solid #4f3c23; border-radius: 5px; padding: 9px 11px; display: flex; justify-content: space-between; gap: 8px; }
 .card b { color: var(--dim); font-weight: normal; }
 .tabs { display: flex; max-width: 1200px; margin: 0 auto; gap: 5px; }
@@ -57,6 +57,8 @@ input:focus, select:focus { outline: 1px solid var(--gold); }
 .global-box { background: #130e09; border: 1px solid #49371f; border-radius: 5px; padding: 10px; }
 .global-box h3 { margin: 0 0 9px; color: var(--gold); font-size: 16px; }
 .global-box button { display: block; width: 100%; margin-top: 6px; }
+.inline-field { display: flex; align-items: center; gap: 8px; color: var(--dim); margin: 4px 0 8px; }
+.inline-field input { flex: 1; }
 .switch { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--ink); }
 .hint { color: var(--dim); margin: 0 0 8px; }
 .speed { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }

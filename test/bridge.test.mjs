@@ -62,6 +62,9 @@ for (const count of [30, 83]) {
   assert.equal(g.officers[0].war, 100);
   assert.equal(g.officers[0].level, 8);
 
+  t.setGlobal({ merit: 43210 });
+  assert.equal(g.merit, 43210);
+
   window.__bwLocks = { books: true, battle: true };
   window.__game.war = { field: { human: 'att', pool: { att: 2, def: 2 } } };
   t.applyLocks();
@@ -72,6 +75,7 @@ for (const count of [30, 83]) {
   assert.equal(snap.hasGame, true);
   assert.equal(snap.cities.length, count);
   assert.equal(snap.version, count >= 80 ? '0.7.8 / 天下' : '0.3.7 / 原版');
+  assert.equal(snap.globals.merit, 43210);
 }
 
 console.log('bridge tests passed');

@@ -64,6 +64,8 @@ function render() {
   $('#sumMode').textContent = state?.mode === 'war' ? '战场' : state?.mode === 'strategy' ? '战略地图' : state?.mode || '—';
   $('#sumPlayer').textContent = state?.player?.name || '—';
   $('#sumBooks').textContent = state?.globals ? `${state.globals.books ?? '—'} / ${state.globals.booksMax ?? '—'}` : '—';
+  $('#sumMerit').textContent = state?.globals?.merit ?? '—';
+  $('#meritInput').value = state?.globals?.merit ?? '';
   $('#sumSpeed').textContent = state?.speed ? `${state.speed}×` : '—';
   const cities = state?.cities || [];
   const officers = state?.officers || [];
@@ -176,6 +178,8 @@ $('#officersMaxAll').addEventListener('click', () => { if (confirm('把全部武
 $('#globalMaxCities').addEventListener('click', () => { if (confirm('全部城池拉满？')) doPost('/api/cities', { max: true, scope: 'all' }, '全部城池已拉满'); });
 $('#globalMaxOfficers').addEventListener('click', () => { if (confirm('全部武将拉满？')) doPost('/api/officers', { max: true }, '全部武将已拉满'); });
 $('#endTurn').addEventListener('click', async () => { try { const r = await api('/api/end-turn', {}); log(r.ok ? `已点击 ${r.text}` : r.error, r.ok ? 'ok' : 'error'); } catch (err) { log(err.message, 'error'); } });
+$('#meritApply').addEventListener('click', () => doPost('/api/global', { fields: { merit: Number($('#meritInput').value) } }, '军功已修改'));
+$('#meritMax').addEventListener('click', () => doPost('/api/global', { fields: { merit: 99999 } }, '军功已拉满'));
 
 for (const el of $$('[data-speed]')) el.addEventListener('click', () => doPost('/api/speed', { scale: Number(el.dataset.speed) }, `游戏速度设为 ${el.dataset.speed}×`));
 for (const [id, name] of [['lockBooks', 'books'], ['lockBattle', 'battle'], ['lockAiFast', 'aiFast']]) {
